@@ -33,14 +33,22 @@ def print_image_report(data: dict, image_id: int) -> None:
         print(f"Annotation ID: {annotation['id']}, Category Name: {category_name}, BBox: {annotation['bbox']}")
 
 
-def overlaps(box: list, region: list) -> bool:
-    """Return whether two COCO [x, y, width, height] boxes share positive area."""
-    raise NotImplementedError
+def intersection_area(box: list, region: list) -> float:
+    """Return the shared area in square pixels for two COCO [x, y, width, height] boxes."""
+    x, y, width, height = box
+    rx, ry, rw, rh = region
+    shared_width = max(0.0, min(x + width, rx + rw) - max(x, rx))
+    shared_height = max(0.0, min(y + height, ry + rh) - max(y, ry))
+    return shared_width * shared_height
 
 
 def linear_query(annotations: list, region: list) -> set:
     """Return the IDs of all annotations whose boxes overlap the region in one image."""
-    raise NotImplementedError
+    result = set()
+    for annotation in annotations:
+        if intersection_area(annotation["bbox"], region) > 0:
+            result.add(annotation["id"])
+    return result
 
 
 class SpatialGrid:
