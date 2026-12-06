@@ -1,0 +1,11 @@
+{
+  "images": [
+    {"id": 42, "file_name": "street.jpg", "width": 80, "height": 40},
+    {"id": 107, "file_name": "empty.jpg", "width": 64, "height": 48}
+  ],
+  "categories": [{"id": 18, "name": "bus"}],
+  "annotations": [
+    {"id": 7, "image_id": 42, "category_id": 18, "bbox": [0, 0, 30, 10]},
+    {"id": 91, "image_id": 42, "category_id": 18, "bbox": [21, 1, 2, 2]}
+  ]
+}
