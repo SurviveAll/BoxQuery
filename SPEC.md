@@ -4,6 +4,8 @@
 
 BoxQuery finds labeled objects in a rectangular region of one COCO image. Given the image's annotations, a query rectangle, and a minimum coverage from 0 to 1 (default 0), both query methods return a set of matching annotation IDs. Two objects of the same category keep their separate IDs. The image report prints the filename and dimensions, followed by each annotation's ID, category name, and bounding box.
 
+In Streamlit, users filter images by category, drag a rectangle on a photo, and inspect individual annotations. The category filter limits the image list. The region query considers every category in the selected image. The slider starts at 20%, and results appear as labeled boxes on the photo and a list ranked by coverage.
+
 Coverage is the area shared by the query rectangle and the object box divided by the area of the object box. A match requires positive coverage at or above the threshold. Edge or corner contact gives zero coverage, as does an empty box. A threshold outside [0, 1] raises ValueError. Coverage measures the labeled rectangle, which can include background pixels.
 
 ## 2. Data contract
@@ -15,6 +17,8 @@ The input is instances_val2017.json from the [COCO 2017 Train/Val annotations do
 | images | id, file_name, width, height | Index images by ID and initialize an empty annotation list for each image. |
 | categories | id, name | Map category IDs to names. |
 | annotations | id, image_id, category_id, bbox | Group records by image_id, preserving their IDs, coordinates, and order within each image. Crowd annotations are included. |
+
+The app joins each validation JPEG to its image record by file_name and uses the recorded width and height to map the selection to image pixels. It reads local photos from data/val2017/ or fetches the matching COCO validation JPEG on demand.
 
 IDs must be unique within each array, and annotation references must resolve. Boxes and query rectangles use finite pixel coordinates in [x, y, width, height] order, measured from the top left, with nonnegative dimensions. The loader preserves fractional coordinates. An image with no annotations has an empty list and returns an empty set for any valid query.
 
@@ -43,7 +47,7 @@ In a local run of scripts/benchmark.py, both methods agreed on 17,000 regions ac
 | 40 | 0.337 | 0.207 |
 | 52-63 | 0.475 | 0.259 |
 
-For ten queries, 20 annotations was the first measured group where building the grid paid off on average. For one query the scan won in every group. For 100 queries the grid already won in the 10-annotation group. Intermediate counts from 11 to 19 were unmeasured. Callers choose the method explicitly.
+For ten queries, 20 annotations was the first measured group where building the grid paid off on average. For one query the scan won in every group. For 100 queries the grid already won in the 10-annotation group. Intermediate counts from 11 to 19 were unmeasured. The interface builds one 32-pixel grid when an image is selected and reuses it for subsequent queries. The benchmark compares this policy with scanning.
 
 ## 4. Falsification line
 
