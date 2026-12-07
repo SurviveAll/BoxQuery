@@ -9,3 +9,9 @@ I wanted the query to distinguish a small overlap from a selection covering most
 ## 2026-12-05 19:07 EST - Test design
 
 I designed the test plan for loading COCO data, printing image reports, measuring coverage, and checking both query methods, and asked Codex to refine some of the boundary cases.
+
+## 2026-12-07 - Benchmark design and interpretation
+
+I wrote the initial timing loops and asked Codex to review them. I kept separate timings for scanning, building the grid, and querying it because a user pays the build cost once per image. Codex helped verify the results before timing and summarize repeated runs.
+
+Two images and one seed seemed too narrow, so I asked to add images, seeds, and groups with 10, 20, 30, and 40 annotations while keeping the query batches at 1, 10, and 100. Codex updated the script and ran the comparison. On that run, 20 annotations was the first tested group where building a grid saved time on average over 10 queries. I treat that as a workload-specific guideline because the experiment skipped counts between 10 and 20.
